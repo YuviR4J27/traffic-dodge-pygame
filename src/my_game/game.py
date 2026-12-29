@@ -30,6 +30,11 @@ def obstacles(obsX, obsY, obsW, obsH, obsCol):
 def car(x,y):
     gameDisplay.blit(carImg, (x, y))
 
+def thingsDodged(count):
+    font = pygame.font.SysFont(None, 25)
+    text = font.render("Dodged: " + str(count), True, black)
+    gameDisplay.blit(text, (0, 0))
+
 def text_object(text, font):
     textSurface = font.render(text, True, black)
     return textSurface, textSurface.get_rect()
@@ -60,6 +65,8 @@ def game_loop():
     obstacle_height = random.randrange(40, 100)
     obstacle_width = 100
 
+    obstacle_dodged = 0
+
     gameExit = False
 
     while not gameExit:
@@ -73,13 +80,13 @@ def game_loop():
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_LEFT:
-                    x_change = -8
+                    x_change = -10
                 elif event.key == pygame.K_RIGHT:
-                    x_change = 8
+                    x_change = 10
                 elif event.key == pygame.K_UP:
-                    y_change = -8
+                    y_change = -10
                 elif event.key == pygame.K_DOWN:
-                    y_change = 8
+                    y_change = 10
 
             if event.type == pygame.KEYUP:
                 if event.key == pygame.K_LEFT or event.key == pygame.K_RIGHT:
@@ -95,6 +102,7 @@ def game_loop():
 
         obstacles(obstacle_start_x, obstacle_start_y, obstacle_width, obstacle_height, obstacle_color)        
         obstacle_start_y += obstacle_speed
+        thingsDodged(obstacle_dodged)
         car(x, y)
 
         if x > display_width - car_width or x < 0 or y < 0 or y > display_height - car_height:
@@ -103,6 +111,9 @@ def game_loop():
         if obstacle_start_y > display_height:
             obstacle_start_y = 0 - obstacle_height
             obstacle_start_x = random.randrange(0, display_width, 5)
+            obstacle_dodged += 1
+            obstacle_speed += 1
+            obstacle_width += obstacle_dodged * 1.2
 
         if y < obstacle_start_y + obstacle_height:
             if x > obstacle_start_x and x <= obstacle_start_x + obstacle_width or x + car_width > obstacle_start_x and x + car_width < obstacle_start_x + obstacle_width:
